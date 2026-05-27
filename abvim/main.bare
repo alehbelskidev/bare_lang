@@ -1,0 +1,6 @@
+import stdio
+
+pub main : () int
+	printf("Hello, world\n")
+	0
+end

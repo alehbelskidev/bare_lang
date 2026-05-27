@@ -1,0 +1,20 @@
+import raylib
+import stdlib
+import .layout
+
+Context : struct(pub, mut in
+	BlockLyaout root
+	Vector2     mouse_pos
+	Vector2     mouse_delta
+)
+
+pub Context : init : () : malloc Context(
+	.root : BlockLyaout(
+		.padding : Vector2(.x 16, .y 16),
+		.offset : Vector2(.x 0, .y 0),
+		.size : Vector2(.x GetScreenWidth(), .y GetScreenHeight()),
+	)
+)
+
+pub Context (self) : free : () : free self
+

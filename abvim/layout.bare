@@ -1,0 +1,8 @@
+import raylib
+
+pub BlockLayout : struct(pub, mut in
+	Vector2 padding
+	Vector2 offset
+	Vector2 size
+	Vector2 max_size
+)

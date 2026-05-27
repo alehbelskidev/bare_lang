@@ -1,0 +1,81 @@
+import raylib
+import stdio
+import stdlib
+
+join_path : ([]str path, size_t size) void
+	[]str config_dir "/.config/avbim/config.ini"
+	[]str home_dir   getenv("HOME")
+	snprintf(path, size, "%%", home_dir, config_dir)
+end
+
+read_file_to_config : (ref EditorConfig ec, ref File f) void
+	fscanf(f, " font_path = %", ec.font_path)
+	fscanf(f, " font_size = %", ec.font_size)
+end
+
+pub Theme : struct(pub in
+	Color neutral
+	Color primary
+	Color secondary
+	Color tertiary
+)
+
+pub EditorConfig : struct(pub in
+	priv [512]str font_path
+
+	Option(Font)        font
+	int                 font_size
+	float               roundess
+	float               line_thick
+	int                 segments
+	Theme               theme
+)
+
+pub EditorConfig : init : () ref EditorConfig
+	mut ec : malloc EditorConfig(
+		.theme       : Theme(
+			.neutral   : Color(.r 12,  .g 12,  .b 14,  .a 255),
+			.primary   : Color(.r 228, .g 228, .b 321, .a 255),
+			.secondary : Color(.r 39,  .g 39,  .b 42,  .a 255),
+			.tertiary  : Color(.r 82,  .g 28,  .b 91,  .a 255),
+		),
+		.font_path  : 14
+		.line_thick : 1.5
+		.roundess   : 0.0
+		.segments   : 8
+	)
+
+	match ec
+		Some : (ref EditorConfig value) : ec value
+		None :                          : fatal("Can't allocate")
+	end
+
+	[512]str path
+	join_path(path, sizeof(path))
+	mut file : fopen(path, "r")
+	defer fclose(file)
+
+	match file
+		Some : (ref File value) : file value
+		None :                  : fatal("Can't read file")
+	end
+
+	read_file_to_config(ec, file)
+
+	ec
+end
+
+pub EditorConfig (self) : free : () : free self
+
+pub EditorConfig (self) : load_font : ()
+	font : LoadFontEx(self.font_path, self.font_size * 2, None, 0)
+	SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR)
+	self.font Some(font)
+end
+
+pub EditorConfig (self) : unload_font : ()
+	if Some(font) : self.font
+		UnloadFont(font)
+	end
+end
+

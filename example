@@ -1,0 +1,91 @@
+// Directives
+
+const PI 3.14 // #define
+
+// const by default
+// mut [type] for mutable values
+// mut values can be defined later
+// values will be defaulted according to type
+mut int integer_num
+mut float float_num
+mut double double_num
+mut string my_string
+mut bool isWrong // bool values mutable by design, and can't be immutable
+
+integer_num 19
+integer_num "str" // Compilation error
+
+// const values should be defined & declared at a same time
+
+// either with type
+int immutable_integer 10
+
+// fn definition (...[type name]) [ret type] ... end
+sum : (int a, int b) int
+	a + b
+end
+
+// inline but same as fn sum() ... end
+sum : (int a, int b) : a + b
+
+ListItem : struct(
+	ref ListItem next
+	int       value
+)
+
+pub ListItem : init : (int value) ref ListItem
+	malloc < LastItem(next Option::None, value 10)
+end
+pub ListItem : init : (int value) : malloc < LastItem(next Option::None, value 10)
+
+// creating
+LastItem li
+ref ListItem li
+// OR
+li : LastItem(next Option::None, value 10)
+li : malloc < LastItem(next Option::None, value 10)
+
+li>value
+
+// to get addr use addr
+printf("%", addr li)
+// I want to call functions like this
+printf "%", addr li
+// :""""""(
+
+
+pragma once
+
+import raylib
+import stdlib
+import .layout
+
+
+Context : struct(
+	mut BlockLyaout root
+	mut Vector2     mouse_pos
+	mut Vector2     mouse_delta
+)
+
+pub Context : init : () : malloc Context(
+	.root : BlockLyaout(
+		.padding : Vector2(x 16, y 16),
+		.offset : Vector2(x 0, y 0),
+		.size : Vector2(x GetScreenWidth(), y GetScreenHeight()),
+	)
+)
+pub Context (self) : free : () : free self
+
+pub Context (self) : print_mouse_pos : () : printf("%", self)
+
+
+// in main
+main : () : int
+	ctx : Context::init()
+
+	// blah blah
+	// ctx>root ! no you can't, field aint public :P
+	ctx > print_mouse_pos()
+	
+	ctx > free()
+end
